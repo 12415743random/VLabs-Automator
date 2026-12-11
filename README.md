@@ -1,23 +1,37 @@
 # VLabs-Automator
 
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=flat-square&logo=python&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=flat-square&logo=windows&logoColor=white)
+![Library](https://img.shields.io/badge/PDF%20%26%20Image-Pillow-4B8BBE?style=flat-square)
+
 A Python and injected-JavaScript workflow automation utility for completing repetitive college Virtual Labs quizzes, capturing Chrome profile-verified screenshots, and compiling a formatted multi-page submission PDF with a custom cover page.
+
+## Automation Workflow
+
+```mermaid
+flowchart LR
+    A["Open Virtual Labs Page in Chrome"] --> B["Run Console Script to Copy URLs"]
+    B --> C["Run auto_vlabs.py & Lock Profile Icon"]
+    C --> D["Pass 1: Eval Score & Save to sessionStorage"]
+    D --> E["Pass 2: Clean Submit, Zoom Fit & Profile Screenshot"]
+    E --> F["Pillow: Generate Cover Page & Combined PDF"]
+```
 
 ## Features
 
-- **Clipboard-Driven Batch Processing:** Reads a list of quiz URLs directly from the system clipboard (`tkinter`).
-- **Two-Pass Quiz Workflow (`AUTO_QUIZ_JS`):**
-  - **Pass 1:** Injects JavaScript via Chrome DevTools (`Ctrl + Shift + J`), evaluates option feedback against `Score: X out of Y`, saves the winning option indices in `sessionStorage`, and reloads the page.
-  - **Pass 2:** Re-selects the stored answers cleanly in a single submit, hides page headers/footers/breadcrumbs, scales viewport zoom so the quiz fits cleanly, clicks your locked Chrome Profile avatar to display your name and email, and captures a timestamped screenshot (`PIL.ImageGrab`).
-- **Automated PDF Report Generation (`Pillow`):**
-  - Draws a bordered **DSCE Virtual Labs** cover page (`Name`, `USN`, `Email ID`, `Semester / Branch`).
-  - Adds experiment number, title, and stage (`Pretest` / `Posttest`) headers parsed from each URL (`parse_url_meta`) above every screenshot and exports one combined PDF.
-- **Rebuild Mode:** Saves screenshots and `manifest.json` inside `vlab_shots/` so you can regenerate the PDF later without re-running browser capture.
+| Stage | Component | What It Does |
+| :--- | :--- | :--- |
+| **Input** | `tkinter` Clipboard | Loads all copied `http...` quiz URLs line-by-line |
+| **Pass 1** | `AUTO_QUIZ_JS` + `sessionStorage` | Evaluates option feedback (`Score: X out of Y`), stores winning indices, and reloads |
+| **Pass 2** | Win32 `ctypes` + `ImageGrab` | Re-submits cleanly, rescales zoom, clicks Chrome Profile avatar, and captures screenshot |
+| **Export** | `Pillow` (`ImageDraw` / `ImageFont`) | Builds a bordered **DSCE Virtual Labs** cover page + experiment-labeled multi-page PDF |
+| **Recovery** | `vlab_shots/manifest.json` | Option `[2]` rebuilds the PDF from saved screenshots without re-capturing |
 
 ## Prerequisites
 
-- **OS:** Windows (uses `ctypes.windll.user32` for keyboard/mouse events)
+- **OS:** Windows (`ctypes.windll.user32`)
 - **Browser:** Google Chrome signed into your student profile (`CHROME_PROFILE`)
-- **Python:** Python 3.x with `Pillow` installed:
+- **Python Package:**
 
 ```powershell
 pip install pillow
@@ -25,7 +39,7 @@ pip install pillow
 
 ## Configuration
 
-Update the constants at the top of `auto_vlabs.py` before running:
+Edit the student & lab constants at the top of `auto_vlabs.py`:
 
 ```python
 STUDENT_NAME = "Pushkar Maurya"
@@ -47,11 +61,8 @@ OUTPUT_PDF = "Computer_Programming_Lab_VLab_Submission.pdf"
    ```powershell
    python auto_vlabs.py
    ```
-4. **Lock your Chrome Profile icon position:** When prompted in the terminal, press `Enter`, immediately hover your mouse cursor over your **top-right Chrome Profile avatar**, and hold still for the 4-second countdown.
-5. **Hands off mouse & keyboard:** The script automatically processes each URL from the clipboard, captures `vlab_shots/shot_XX.png`, and builds the final submission PDF (`OUTPUT_PDF`).
-6. **Rebuild PDF only (optional):** If `vlab_shots/` already has screenshots, running `python auto_vlabs.py` lets you choose `[2]` to regenerate the PDF from existing captures.
+4. **Lock your Chrome Profile icon position:** Press `Enter` in the terminal, immediately hover your mouse over your **top-right Chrome Profile avatar**, and hold still during the 4-second countdown.
+5. **Let it run hands-off:** The script captures every quiz into `vlab_shots/shot_XX.png` and outputs the final combined PDF (`OUTPUT_PDF`).
 
-## Project Structure
-
-- `auto_vlabs.py` — Main automation, screenshot capture, and PDF builder script.
-- `vlab_shots/` — Generated screenshots (`shot_XX.png`) and URL mapping (`manifest.json`) created at runtime.
+> [!TIP]
+> If you want to adjust cover-page text or rebuild the PDF later, re-run `python auto_vlabs.py` and select `[2]` to regenerate the PDF directly from existing `vlab_shots/` captures.
