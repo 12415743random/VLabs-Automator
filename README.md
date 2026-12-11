@@ -38,10 +38,10 @@ OUTPUT_PDF = "Computer_Programming_Lab_VLab_Submission.pdf"
 
 ## Step-by-Step Usage
 
-1. **Open the Virtual Labs webpages in Chrome:** Sign in to your Chrome profile and open the Virtual Labs experiment list / quiz pages you need to submit.
-2. **Copy all webpage links from the browser console:** Open DevTools Console (`Ctrl + Shift + J`) on the experiment list page and run a console command to copy all quiz URLs (one `http...` URL per line) to your clipboard — for example:
+1. **Open the Virtual Labs experiment list page in Chrome:** Sign in to your Chrome profile and open the Virtual Labs course page listing all experiments (`/exp/...` links).
+2. **Copy all Pretest & Posttest links from the browser console:** Open DevTools Console (`Ctrl + Shift + J`) on that page and run:
    ```javascript
-   copy([...document.querySelectorAll('a')].map(a => a.href).filter(u => /\/exp\/.*(pretest|posttest)\.html/i.test(u)).join('\n'))
+   copy([...new Set([...document.querySelectorAll('a[href*="/exp/"]')].map(a => a.href.replace(/\/(index\.html)?$/, '')))].flatMap(u => [u + '/pretest.html', u + '/posttest.html']).join('\n'))
    ```
 3. **Run the Python script:**
    ```powershell
